@@ -1,5 +1,5 @@
-import {connect,sample,decode} from './camera.js'
-import {Sensors,Tracker} from './tracking.js'
+import {connect,sample,decode} from './camera.js?v=2'
+import {Sensors,Tracker} from './tracking.js?v=2'
 import * as store from './storage.js'
 
 const $=s=>document.querySelector(s)

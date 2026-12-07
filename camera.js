@@ -1,4 +1,4 @@
-import {analyze} from './tracking.js'
+import {analyze} from './tracking.js?v=2'
 const canvas=document.createElement('canvas')
 const ctx=canvas.getContext('2d',{willReadFrequently:true})
 export function sample(video) {

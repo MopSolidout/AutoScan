@@ -129,6 +129,7 @@ export function flow(a,b,near=false) {
 
 export class Tracker {
   accept(frame,pose,time) {
+    this.x=0;this.y=0;this.links=0;this.prev=frame;this.last=time
     this.ref=frame;this.pose=pose;this.time=time;this.streak=0;this.armed=false
   }
   check(frame,pose,now,p) {
@@ -141,6 +142,13 @@ export class Tracker {
       return fail('Waiting for focus')
     const speedLimit=p.motion/100
     const quick=prev&&dt<500&&dt>0?flow(prev,frame,true):null
+    // Follow short, consistent steps even when perspective changes make
+    // matching directly against the saved photo unreliable.
+    if(this.ref && quick?.reliable){
+      this.x+=quick.dx;this.y+=quick.dy;this.links++
+    }else if(!quick || quick.diff>15){
+      this.x=0;this.y=0;this.links=0
+    }
     if(pose.speed>32*speedLimit || pose.shake>3*speedLimit ||
       (quick && (quick.reliable?quick.displacement*1000/dt>.68*speedLimit:quick.diff>22*speedLimit))) {
       this.cool=now+230
@@ -152,15 +160,22 @@ export class Tracker {
       const degrees=this.pose?.source===pose.source?angle(this.pose.q,pose.q):0
       // Avoid counting the same pan twice. Approximate angular image shift
       // using a typical phone field of view, never as a position estimate.
-      const lateral=Math.max(0,f.displacement-degrees/65)
-      const change=Math.max(degrees/p.angle,(f.reliable?lateral:0)/(.18*p.angle/10))
+      const tracked=this.links>=3?Math.hypot(this.x/frame.w,this.y/frame.h):0
+      const shift=f.reliable?f.displacement:tracked
+      const lateral=Math.max(0,shift-degrees/65)
+      const change=Math.max(degrees/p.angle,lateral/(.18*p.angle/10))
       if(f.diff<2.6 || (f.reliable && f.displacement<.015 && f.diff<7)) {
         this.armed=false
         return fail('')
       }
-      if(!f.reliable && degrees<p.angle && f.diff<12) return fail('')
-      if(f.reliable?f.overlap<.68:degrees>20 || degrees<p.angle || f.diff>50)
-        return fail('Return toward the last view')
+      // Uncertain matches are common during an orbit. Only warn on
+      // measured overshoot, and give the user a way to restart tracking.
+      if(shift>.32 || (!f.reliable && degrees>24)){
+        this.armed=false
+        if(now<(this.warnAfter||0))return fail('')
+        this.warnAfter=now+5500
+        return fail('Move back slightly or tap the shutter to continue')
+      }
       if(change<.82) this.armed=false
       if(change>=1) this.armed=true
       if(!this.armed) return fail('')
