@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101113">
+<title>AutoScan</title>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head><body>
+<svg style="display:none">
+<symbol id="photos" viewBox="0 0 24 24"><rect x="5.5" y="3" width="16" height="15" rx="2"/><path d="m6 15 5-5 3 3 2-2 5 5M2 7v12q0 2 2 2h13"/><circle cx="16.5" cy="7.5" r="1"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+</svg>
+<header>
+<h1><svg viewBox="0 0 32 32"><path d="M3 11V5q0-2 2-2h6m10 0h6q2 0 2 2v6m0 10v6q0 2-2 2h-6m-10 0H5q-2 0-2-2v-6"/><path d="m8 12 8-4 8 4v9l-8 4-8-4Zm0 0 8 4 8-4m-8 4v9" stroke-width="1.6"/></svg>AutoScan</h1>
+<button id="settings" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M3 6h3m4 0h11M3 12h11m4 0h3M3 18h5m4 0h9"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></svg></button>
+<button id="export" disabled aria-label="Export"><svg viewBox="0 0 24 24"><path d="M12 15V2m-4 4 4-4 4 4M7 10H4v11h16V10h-3"/></svg>Export</button>
+</header>
+<main>
+<video muted autoplay playsinline></video>
+<div id="guide" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<div id="gate">
+<svg class="object" viewBox="0 0 160 116" aria-hidden="true">
+<g stroke="#b9bec3" stroke-width="1.5"><path d="M80 9 119 29 119 75 80 97 41 75 41 29ZM41 29 80 50 119 29M80 50V97"/>
+<path stroke-dasharray="3 5" opacity=".45" d="M80 9V54L41 75M80 54 119 75"/></g>
+<path stroke-dasharray="3 5" d="M41 44C-42 62 43 100 126 77Q181 59 119 44"/>
+<circle cx="131" cy="75" r="4" fill="currentColor" stroke="none"/>
+<path d="M14 69Q32 84 74 83m-7-6 7 6-7 6"/></svg>
+<button id="enable" class="primary"><svg viewBox="0 0 24 24"><path d="M3 6.5h4L9 4h6l2 2.5h4q1 0 1 1V19q0 1-1 1H3q-1 0-1-1V7.5q0-1 1-1Z"/><circle cx="12" cy="13" r="4"/></svg><span>Enable camera</span></button>
+<p id="message" role="status">Photos stay on this device</p>
+</div>
+<div id="flash"></div><div id="notice" role="status" hidden></div>
+</main>
+<footer>
+<div class="meter"><span id="state">Camera off</span><span id="count"><svg><use href="#photos"/></svg><b>0</b> / <span>150</span></span></div>
+<div class="controls">
+<button id="gallery"><span class="tile"><svg><use href="#photos"/></svg><img hidden alt=""></span>Gallery</button>
+<button id="snap" aria-label="Take photo" disabled></button>
+<button id="auto" disabled><span class="tile"><svg viewBox="0 0 24 24"><path d="M6 4q0-2 2-1l13 8q2 1 0 2L8 21q-2 1-2-1Z"/></svg></span><span>Start auto</span></button>
+</div>
+</footer>
+<dialog id="options"><div class="bar"><h2>Settings</h2><button aria-label="Close settings" data-close><svg><use href="#close"/></svg></button></div>
+<form id="prefs">
+<label>Capture mode<select name="mode"><option>Auto</option><option>Manual</option></select></label>
+<div id="sliders"></div>
+<label>Photo limit<input type="number" name="limit" min="1" max="999" inputmode="numeric" required></label>
+</form>
+<p id="info"></p><button id="reset">Restore defaults</button>
+</dialog>
+<dialog id="library"><div class="bar"><h2>Gallery</h2><button aria-label="Close gallery" data-close><svg><use href="#close"/></svg></button></div>
+<div id="grid"></div><p id="empty">No photos yet</p><button hidden id="clear">Delete all photos</button>
+</dialog>
+<dialog id="review"><div class="bar"><h2></h2><button aria-label="Close photo" data-close><svg><use href="#close"/></svg></button></div>
+<img alt="Selected photograph"><div class="actions"><button id="remove">Delete</button><button id="save">Download JPEG</button></div></dialog>
+<dialog id="output"><div class="bar"><h2>Export</h2><button aria-label="Close export" data-close><svg><use href="#close"/></svg></button></div>
+<p id="progress" role="status"></p><div class="actions"><button id="send" hidden>Share</button><button class="primary" id="download" hidden>Download ZIP</button></div></dialog>
+</body></html>
